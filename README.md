@@ -1,127 +1,40 @@
-# AI-Powered Cyber Threat Reporter
+# AI Threat Reporter (archived)
 
-A full-stack cybersecurity tool that analyzes log snippets, URLs, and log files using Google Gemini AI. Returning structured threat assessments with severity scoring and actionable remediation steps.
+This project is closed. The repository is kept so that what it was, and
+what changed, can be checked.
 
-**Live:**  [ai-threat-reporter.vercel.app](https://ai-threat-reporter.vercel.app) 
+## What it was
 
-![Landing Page](screenshots/home.png)
+A web app that sent a pasted log snippet or URL to a single Google Gemini
+API call and displayed the reply as a threat report, with severity, impact
+and remediation. Supabase auth, per-user history, a stats page and daily
+usage limits were built around that call.
 
----
+## The assessment
 
-## Features
+In December 2026, before any new work, every tracked file was assessed.
+The assessment is [FINDINGS.md](FINDINGS.md), published as written. Its
+central finding is that the tool's output could not be measured right or
+wrong. There were no tests, no ground truth, and no false-positive rate,
+and the code was almost entirely glue around the one model call. It also
+lists security problems in a security tool:
+- pasted logs were sent to the model provider and stored in cleartext;
+- the backend's database role bypassed row-level security;
+- a keyword fallback returned guesses in the same shape as model verdicts.
 
-- **AI Threat Analysis** — Paste a log snippet or URL and get an instant structured threat report powered by Gemini 2.0 Flash
-- **Severity Scoring** — Every analysis returns a severity level: Low, Medium, High, or Critical
-- **Log File Upload** — Upload `.txt` or `.log` files up to 100 lines for batch analysis
-- **Secure Auth** — Supabase-powered authentication with per-user history and daily credit limits
-- **Threat History** — Browse and filter all past analyses by severity
-- **Stats Dashboard** — Visual breakdown of threat types, severity distribution, and usage metrics
+## What replaced it
 
----
+The assessment recommended rebuilding rather than extending, and nothing
+was ported. The rebuild is **[overgrant](https://github.com/kpuentec/overgrant)**.
+It is a TypeScript CLI that records an AI agent's MCP tool calls, reports
+the tools it was granted and never used, and derives a narrower policy. It
+also publishes, on a scored corpus, how often its own policies are wrong.
 
-## Screenshots
+## State of this repository
 
-| Dashboard | History | Stats |
-|-----------|---------|---------|
-| ![Dashboard](screenshots/dashboard.png) | ![History](screenshots/history.png) | ![Stats](screenshots/stats.png) |
-
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React + Tailwind CSS |
-| Backend | FastAPI + Python |
-| Database | Supabase (PostgreSQL) |
-| Auth | Supabase Auth + JWT (ES256) |
-| AI | Google Gemini 2.0 Flash |
-| URL Scanning | VirusTotal API (soon) |
-| Deployment | Render (backend) + Vercel (frontend) |
-
----
-
-## Local Development
-
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- Supabase account
-- Gemini API key
-
-### Backend
-
-```bash
-cd backend
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # fill in your keys
-uvicorn main:app --reload
-```
-
-### Frontend
-
-```bash
-cd frontend
-npm install
-cp .env.example .env   # fill in your keys
-npm run dev
-```
-
-### Database
-
-Run `backend/schema.sql` in your Supabase SQL editor to create all required tables.
-
----
-
-## Environment Variables
-
-### Backend (`backend/.env`)
-
-```
-GEMINI_API_KEY=
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-SUPABASE_DB_URL=
-SUPABASE_JWT_SECRET=
-VIRUSTOTAL_API_KEY=       # leave as is
-FRONTEND_ORIGIN=http://localhost:5173
-DAILY_CREDIT_LIMIT=10
-MAX_INPUT_LENGTH=3000
-MAX_FILE_LINES=100
-```
-
-### Frontend (`frontend/.env`)
-
-```
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-VITE_API_URL=http://localhost:8000
-```
-
----
-
-## Deployment
-
-- **Backend** — Deploy to [Render](https://render.com) using the included `Dockerfile` and `render.yaml`
-- **Frontend** — Deploy to [Vercel](https://vercel.com) with `npx vercel --prod`
-
----
-
-## Roadmap
-
-- [x] AI threat analysis via Gemini 2.0 Flash
-- [x] Structured severity scoring (Low → Critical)
-- [x] Log file upload and batch processing
-- [x] Secure auth with per-user history
-- [x] Daily credit limits and usage tracking
-- [x] React frontend 
-- [ ] VirusTotal URL scanning
-- [ ] PDF export of threat reports
-- [ ] Email alerts for Critical findings
-- [ ] Fine-tuned threat classification model
-- [ ] SIEM-style dashboard with live feed
-- [ ] IP reputation lookup integration
-- [ ] Team workspaces and shared history
+The code is as it was when assessed. Since then, only this README,
+FINDINGS.md and the schema migration FINDINGS.md cites
+(`migrations/initial_schema.sql`) have been added. The original README is
+in the git history. As of 2026-12-23 the deployment at
+ai-threat-reporter.vercel.app still serves the app, and it is not
+maintained.
